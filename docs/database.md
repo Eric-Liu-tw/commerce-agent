@@ -1,6 +1,6 @@
 # 資料庫設計
 
-這份文件描述已決定的資料模型。**目前還沒有建立資料表。** 這裡只列出討論過的重要欄位，完整欄位、型別和索引會在寫 Migration 前確認。
+這份文件描述已決定的資料模型。目前已建立 `users`、`user_identities` 和 `refresh_tokens`，實際欄位以 `backend/app/modules/identity/models.py` 為準。其他的表這裡只列出討論過的重要欄位，完整欄位、型別和索引會在寫 Migration 前確認。
 
 這是完整的模型。開發時只先建立第 1 段需要的資料表，見 [ADR 0015](decisions/0015-mvp-vertical-slices.md)。每張表屬於哪個後端模組，見 [ADR 0014](decisions/0014-backend-modules.md)。
 
@@ -46,14 +46,15 @@ erDiagram
 
 | 資料表 | 用途 | 重要欄位 |
 |---|---|---|
-| `users` | 一個人一筆，不分買家或賣家 | `id`、帳號狀態 |
+| `users` | 一個人一筆，不分買家或賣家 | `id`、`display_name`、帳號狀態（還沒建立） |
 | `user_identities` | 外部登入身分 | `user_id`、`provider`、`provider_user_id`（Google 的 `sub`） |
 | `user_roles` | 這個人有哪些角色 | `user_id`、`role` |
-| `refresh_tokens` | 可撤銷的登入憑證 | `user_id`、token 的 hash、到期時間 |
+| `refresh_tokens` | 可撤銷的登入憑證 | `user_id`、token 的 hash、`expires_at`、`used_at`、`revoked_at` |
 | `seller_profiles` | 店家 | `user_id`、店名、狀態 |
 | `audit_logs` | Admin 操作紀錄 | 誰、何時、對什麼、做了什麼、原因 |
 
 - `UNIQUE (provider, provider_user_id)`：同一個 Google 帳號只對應一個使用者。
+- `refresh_tokens.used_at` 是換成新 token 的時間，`revoked_at` 是登出或懷疑被偷而作廢的時間。兩個都是空的，而且還沒過期，才能使用。
 - `UNIQUE (user_id, role)`：同一個角色不重複給。
 - `seller_profiles.user_id` 是 `UNIQUE`：MVP 先一人一店。
 

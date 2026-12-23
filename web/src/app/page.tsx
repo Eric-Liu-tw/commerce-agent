@@ -1,16 +1,28 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { getHealth } from "@/lib/api";
+import { AuthStatus } from "./auth-status";
 
-export default function Home() {
+export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main>
       <h1>commerce-agent</h1>
+      <Suspense>
+        <LoginError searchParams={searchParams} />
+      </Suspense>
+      <AuthStatus />
+      <h2>系統狀態</h2>
       <Suspense fallback={<p>檢查連線中…</p>}>
         <SystemStatus />
       </Suspense>
     </main>
   );
+}
+
+async function LoginError({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
+  const { login_error: reason } = await searchParams;
+  if (!reason) return null;
+  return <p role="alert">{reason === "cancelled" ? "你取消了登入。" : "登入失敗，請再試一次。"}</p>;
 }
 
 async function SystemStatus() {

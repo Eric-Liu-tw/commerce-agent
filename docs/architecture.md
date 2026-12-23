@@ -1,6 +1,6 @@
 # 系統架構
 
-這份文件描述**已決定的設計**，大部分還沒實作。目前只有專案骨架：前端 `web/`、後端 `backend/` 和 PostgreSQL 可以互相連線。實際進度見[目前狀態](current-state.md)。
+這份文件描述**已決定的設計**，大部分還沒實作。目前有專案骨架和 Google 登入。實際進度見[目前狀態](current-state.md)。
 
 ## 整體
 
@@ -20,6 +20,8 @@ flowchart LR
 | 前端（Next.js） | 畫面、呼叫 API | 業務規則、直接連資料庫 |
 | 後端（FastAPI） | 業務規則、權限、交易一致性 | 畫面 |
 | PostgreSQL | 保存所有需要持久化的狀態 | |
+
+瀏覽器只連到 Next.js，`/api/...` 由它原封不動轉給後端，見 [ADR 0016](decisions/0016-api-through-nextjs.md)。
 
 初期部署在一台機器。後端是**模組化單體**：只有一個後端程式，內部再依業務分模組。
 
@@ -59,6 +61,32 @@ flowchart TD
 5. 執行業務規則，寫入資料庫。
 
 第 3、4 步放在 service 層，所以不管請求來自網頁還是未來的 Agent，都會經過同樣的檢查。詳見 [ADR 0003](decisions/0003-authorization.md)。
+
+## 登入
+
+```mermaid
+sequenceDiagram
+    participant B as 瀏覽器
+    participant A as 後端
+    participant G as Google
+    participant D as PostgreSQL
+    B->>A: 按下登入
+    A-->>B: 轉到 Google，並存下 state 和 nonce（cookie）
+    B->>G: 使用者同意登入
+    G-->>B: 轉回我們的網站，帶著一次性的授權碼
+    B->>A: 授權碼和 state
+    A->>G: 用授權碼和 Client Secret 換 ID Token
+    A->>A: 驗證 ID Token
+    A->>D: 找到或建立使用者，存 refresh token 的 hash
+    A-->>B: Refresh Token cookie，轉回首頁
+    B->>A: 首頁用 cookie 換 Access Token
+```
+
+| 保護 | 防止什麼 |
+|---|---|
+| `state` | 別人把自己的登入結果塞給你 |
+| `nonce` | 拿以前的 ID Token 重複使用 |
+| PKCE（`code_verifier`） | 授權碼被攔截後，被別人拿去換 token |
 
 ## 結帳
 
