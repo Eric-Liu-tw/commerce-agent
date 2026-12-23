@@ -19,7 +19,7 @@
 
 一次只討論一個主要決策。變數命名、格式、簡單重構和已決定的細節不用問。
 
-文件中標示「❓ 待討論」的內容**還不是定案**，實作到相關部分前要先確認。
+文件中標示「⚠️ 待確認」的內容**還不是定案**，實作到相關部分前要先確認。
 
 ## 不可違反的規則
 
@@ -36,6 +36,10 @@
 - `orders` 只存付款狀態，`seller_orders` 只存出貨狀態，`order_items` 沒有狀態。整體狀態即時推算。（[0006](docs/decisions/0006-order-layers-and-states.md)）
 - 會重試的工作，狀態要存在資料庫。（[0007](docs/decisions/0007-payment-expiry-and-refunds.md)）
 - 會建立資料或花錢的操作要能防止重複執行。Idempotency Key 由程式處理，不交給 LLM。（[0008](docs/decisions/0008-checkout-idempotency.md)）
+- 結帳時先寫入 `orders`，再扣庫存。（[0010](docs/decisions/0010-insert-order-before-stock.md)）
+- 收到付款通知時，先用 `provider_ref` 認付款，再看訂單，兩步在同一個 transaction。（[0011](docs/decisions/0011-payment-notification.md)）
+- 賣家只能看到和出貨已付款的訂單，檢查集中在 `seller_orders` 的 service。（[0012](docs/decisions/0012-seller-order-visibility.md)）
+- 只有未付款取消和出貨前買家取消會自動恢復庫存。（[0013](docs/decisions/0013-restock-rules.md)）
 
 ## 開發原則
 

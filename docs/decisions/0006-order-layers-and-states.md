@@ -79,6 +79,4 @@ stateDiagram-v2
 
 最初只有一個狀態機，放在 `orders`：`pending_payment → paid → shipped → completed`。考慮到一張訂單有多個賣家後，才拆成現在的兩個。
 
-> ❓ **待討論 Q2：付款前的 `seller_orders` 是什麼狀態？**
-> `seller_orders` 在結帳時就會建立，但當時還沒付款。如果直接顯示「待出貨」，賣家可能會寄出沒付錢的商品。訂單逾期取消時，它也要有對應的處理。
-> 建議：賣家只能看到並出貨 `orders` 已是 `paid` 的部分，訂單逾期時再把 `seller_orders` 一起改成 `cancelled`。
+> **後續（Q2）**：付款前的 `seller_orders` 由 [0012](0012-seller-order-visibility.md) 決定，付款後賣家才能看到並出貨。

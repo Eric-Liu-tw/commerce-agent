@@ -81,22 +81,26 @@ erDiagram
 | `order_items` | 交易當時的商品快照 | `seller_order_id`、`product_id`、商品名稱、單價、`quantity` |
 
 - `UNIQUE (user_id, idempotency_key)`：防止重複下單。
+- `payments.provider_ref` 是 `UNIQUE`：每則付款通知只會對到一筆付款。
+- 付款前 `seller_orders` 就已經是 `pending_shipment`。能不能出貨，還要看 `orders` 是否為 `paid`。
+- 取消 `seller_orders` 時，要記錄是買家還是賣家取消，因為恢復庫存的規則不同。
 - `CHECK (quantity > 0)`：購買數量必須大於 0。
 - `order_items` 不存狀態，也不直接指向 `orders`。要找訂單時，經過 `seller_orders`。
 
-相關決策：[0006](decisions/0006-order-layers-and-states.md)、[0007](decisions/0007-payment-expiry-and-refunds.md)、[0008](decisions/0008-checkout-idempotency.md)
+相關決策：[0006](decisions/0006-order-layers-and-states.md)、[0007](decisions/0007-payment-expiry-and-refunds.md)、[0008](decisions/0008-checkout-idempotency.md)、[0010](decisions/0010-insert-order-before-stock.md)、[0011](decisions/0011-payment-notification.md)、[0012](decisions/0012-seller-order-visibility.md)、[0013](decisions/0013-restock-rules.md)
 
 ## 退貨
 
 | 資料表 | 用途 | 重要欄位 |
 |---|---|---|
 | `returns` | 一張退貨單 | `seller_order_id`、狀態 |
-| `return_items` | 退哪項商品、退幾件 | `return_id`、`order_item_id`、`quantity` |
+| `return_items` | 退哪項商品、退幾件 | `return_id`、`order_item_id`、`quantity`、檢查後完好的數量 ⚠️ C9 |
 
 - 已退數量加上這次的數量，不能超過購買數量。這要跨多筆資料計算，單純的 `CHECK` 做不到，由後端檢查。
+- 庫存只恢復賣家檢查後完好的數量，不能超過退貨數量。（⚠️ C9）
 - 退貨單會經過哪些狀態還沒設計。
 
-相關決策：[0004](decisions/0004-order-snapshot-and-returns.md)
+相關決策：[0004](decisions/0004-order-snapshot-and-returns.md)、[0013](decisions/0013-restock-rules.md)
 
 ## 完整例子
 
@@ -128,7 +132,7 @@ erDiagram
 2. `refunds` 新增一筆，金額 150 × 2 = 300，狀態 `refund_pending`。
 3. 背景程式退款成功後，改成 `refunded`。
 
-`orders` 和 `order_items` 都不用改。
+`orders` 和 `order_items` 都不用改。因為是賣家取消，庫存不會自動恢復。
 
 ## 還沒設計
 
