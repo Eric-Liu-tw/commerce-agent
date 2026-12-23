@@ -1,0 +1,79 @@
+# 系統架構
+
+這份文件描述**已決定的設計**，目前還沒有實作。
+
+## 整體
+
+```mermaid
+flowchart LR
+    U1[Customer / Seller] --> F1[Customer + Seller 前端<br/>Next.js]
+    U2[Admin] --> F2[Admin 前端<br/>Next.js]
+    F1 -->|API| B[後端<br/>FastAPI]
+    F2 -->|API| B
+    B --> D[(PostgreSQL)]
+    B --> G[Google 登入]
+    B --> P[付款服務]
+```
+
+| 部分 | 負責 | 不負責 |
+|---|---|---|
+| 前端（Next.js） | 畫面、呼叫 API | 業務規則、直接連資料庫 |
+| 後端（FastAPI） | 業務規則、權限、交易一致性 | 畫面 |
+| PostgreSQL | 保存所有需要持久化的狀態 | |
+
+初期部署在一台機器。後端是**模組化單體**：只有一個後端程式，內部再依功能分模組。模組怎麼分[還沒決定](current-state.md)。
+
+## 一個請求怎麼被處理
+
+以賣家修改商品為例：
+
+1. 前端呼叫 API，帶上 Access Token。
+2. 後端驗證 token，知道他是誰。
+3. 檢查他的角色能不能修改商品（權限）。
+4. 檢查商品是不是他的（擁有權）。
+5. 執行業務規則，寫入資料庫。
+
+第 3、4 步放在 service 層，所以不管請求來自網頁還是未來的 Agent，都會經過同樣的檢查。詳見 [ADR 0003](decisions/0003-authorization.md)。
+
+## 結帳
+
+```mermaid
+sequenceDiagram
+    participant F as 前端
+    participant B as 後端
+    participant D as PostgreSQL
+    participant P as 付款服務
+    F->>B: 結帳（商品、看到的價格、Idempotency Key）
+    rect rgba(128, 128, 128, 0.15)
+        Note over B,D: 同一個 transaction
+        B->>D: 檢查價格和上架狀態
+        B->>D: 用條件式 UPDATE 扣庫存
+        B->>D: 建立訂單，狀態 pending_payment
+    end
+    B->>P: 建立付款
+    P-->>B: 通知付款成功
+    B->>D: 訂單改成 paid
+```
+
+Transaction 裡任何一步失敗，全部都會取消。相關決策：
+
+- [0005：結帳與庫存](decisions/0005-checkout-and-stock.md)
+- [0007：付款期限與退款](decisions/0007-payment-expiry-and-refunds.md)
+- [0008：防止重複下單](decisions/0008-checkout-idempotency.md)
+
+## 背景程式
+
+以下工作不是由使用者的請求觸發：
+
+- 取消逾期未付款的訂單，並恢復庫存。
+- 處理等待中的退款，失敗時重試。
+
+使用什麼工具執行還沒決定。
+
+## 之後的 AI 功能
+
+Agent 架構還沒設計。目前只有專案一開始就訂下的原則：
+
+- Agent 不直接操作資料庫，要透過 Tool 或 API 使用後端的業務邏輯。
+- 業務規則留在後端，不寫進 prompt。
+- Workflow 的狀態存在資料庫，不只依靠 LLM 的記憶。
