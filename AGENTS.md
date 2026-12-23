@@ -48,11 +48,12 @@
 - 不直接讀寫其他模組的資料表，要呼叫它的 service 並傳入同一個 `db`。被呼叫的函式不自己 commit。（0014）
 - 模組依賴只能單向：`orders` 可以呼叫 `payments` 和 `catalog`，反過來不行。（0014）
 - 只做目前這一段需要的功能和資料表。擁有權檢查不能延後。（[0015](docs/decisions/0015-mvp-vertical-slices.md)）
+- 瀏覽器透過 Next.js 的 `/api` 轉發呼叫後端，不開 CORS。後端 API 放在 `/api` 底下。（[0016](docs/decisions/0016-api-through-nextjs.md)）
+- 資料表變更用 Alembic。自動產生的草稿要檢查過，已合併的不再修改。（[0017](docs/decisions/0017-alembic-migrations.md)）
 
 ## 開發原則
 
 - MVP First、YAGNI、KISS。每個新增的元件都要能說明存在的價值。
-- 資料庫變更使用 Migration。
 - 重要業務邏輯要有單元測試，Agent Workflow 要能獨立測試。
 - 敏感資訊使用環境變數，不寫進程式碼。
 

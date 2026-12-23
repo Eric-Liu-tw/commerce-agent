@@ -2,15 +2,31 @@
 
 最後更新：2026-12-23
 
-**階段：Phase 1 的第 1 段，步驟 1（專案骨架）已完成，下一步是步驟 2（Google 登入）。** 步驟列表見[開發規劃](roadmap.md)。
+**階段：Phase 1 的第 1 段，步驟 2（Google 登入）進行中。** 步驟列表見[開發規劃](roadmap.md)。
 
 ## 已實作
 
 - `backend/`：FastAPI，提供 `GET /health`，會實際查詢資料庫確認連線。
 - `web/`：Customer 和 Seller 的 Next.js 前端，首頁顯示後端和資料庫的連線狀態。
+- Google 登入：登入、換發 token、登出、`GET /api/me`，首頁顯示名字。程式在 `backend/app/modules/identity/` 和 `web/src/lib/auth.ts`。
+- 資料表 `users`、`user_identities`、`refresh_tokens`，用 Alembic 建立。
 - `compose.yaml`：在本機用 Docker 啟動 PostgreSQL。
 
-還沒有任何資料表、Migration 工具，也還沒有建立 `modules/`。
+**練習**：`identity/service.py` 的 `consume_refresh_token` 留給專案擁有者完成。完成前，登入後看不到名字，相關測試也會失敗。
+
+## ⚠️ 待確認
+
+由 AI 導師補上，專案擁有者還沒同意。
+
+| 編號 | 內容 |
+|---|---|
+| C13 | 剛用過的 Refresh Token 有 10 秒寬限，見 [0018](decisions/0018-refresh-token-grace.md) |
+| C14 | 資料表細節：編號用自動遞增的 `BIGINT`；不存 email；`users` 先不加帳號狀態，做 Admin 停權時再加；Refresh Token 效期 14 天，每次換發重新計算 |
+
+## 已知的限制
+
+- 還沒設定 CSP（[0002](decisions/0002-authentication.md) 要求），公開網站前要補上。
+- 過期的 `refresh_tokens` 不會自動刪除，之後有背景程式時再清理。
 
 ## 已決定
 
@@ -26,6 +42,8 @@
 | Q3：付款通知 | 先認付款，再看訂單 | [0011](decisions/0011-payment-notification.md) |
 | Q4：恢復庫存 | 依情境決定 | [0013](decisions/0013-restock-rules.md) |
 | 後端模組 | 依業務切成 5 個模組 | [0014](decisions/0014-backend-modules.md) |
+| 瀏覽器呼叫後端 | 透過 Next.js 轉發 | [0016](decisions/0016-api-through-nextjs.md) |
+| Migration 工具 | Alembic | [0017](decisions/0017-alembic-migrations.md) |
 | MVP 範圍 | 分段完成，第 1 段從登入到出貨 | [0015](decisions/0015-mvp-vertical-slices.md) |
 
 ## 開發時的分工
@@ -55,8 +73,6 @@ AI 寫骨架和畫面。每一步留一段核心邏輯，用**選擇題**讓專�
 
 | 主題 | 何時需要 |
 |---|---|
-| Migration 工具 | 步驟 2，建立 `users` 前 |
-| 瀏覽器如何帶著登入身分呼叫後端 | 步驟 2 |
 | 第 1 段要不要包含「付款後、出貨前取消」 | 實作結帳前 |
 | 商品分類 | 實作商品搜尋和篩選前 |
 | 何時開始記錄使用者行為事件，以及資料格式 | Phase 2 前，越晚開始，推薦系統可用的資料越少 |

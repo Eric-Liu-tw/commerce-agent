@@ -10,9 +10,9 @@
 
 ## 目前狀態
 
-**Phase 1 第 1 段進行中，專案骨架已完成。** 目前網頁只會顯示後端和資料庫的連線狀態，啟動方式見[在自己的電腦上啟動](#在自己的電腦上啟動)。
+**Phase 1 第 1 段進行中，正在加入 Google 登入。** 網頁會顯示登入狀態，以及後端和資料庫的連線狀態，啟動方式見[在自己的電腦上啟動](#在自己的電腦上啟動)。
 
-技術棧使用 Next.js、FastAPI 和 PostgreSQL。第 1 段的目標是從登入、上架商品、購買到出貨都能操作，下一步是 Google 登入。進度與還沒決定的事情，請看 [docs/current-state.md](docs/current-state.md)。
+技術棧使用 Next.js、FastAPI 和 PostgreSQL。第 1 段的目標是從登入、上架商品、購買到出貨都能操作。進度與還沒決定的事情，請看 [docs/current-state.md](docs/current-state.md)。
 
 ## 文件
 
@@ -42,10 +42,13 @@ docker compose up -d --wait
 
 ```bash
 cd backend
-cp .env.example .env
+cp .env.example .env   # 第一次才需要，再依照下面的說明填入密鑰
 uv sync
+uv run alembic upgrade head   # 建立或更新資料表
 uv run uvicorn app.main:app --reload
 ```
+
+`.env` 需要 Google 的 Client ID 等密鑰，取得方式見[設定 Google 登入](docs/google-login-setup.md)。
 
 API 文件在 <http://127.0.0.1:8000/docs>。
 
@@ -59,7 +62,7 @@ npm run dev
 
 打開 <http://localhost:3000>，會看到後端和資料庫的連線狀態。
 
-執行後端測試（需要先啟動資料庫）：
+執行後端測試（需要先啟動資料庫。測試使用另一個資料庫 `commerce_test`，不會動到開發資料）：
 
 ```bash
 cd backend
