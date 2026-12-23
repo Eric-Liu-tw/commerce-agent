@@ -10,9 +10,9 @@
 
 ## 目前狀態
 
-**Phase 0（系統設計）的決策已完成。還沒有程式碼，所以沒有啟動方式。**
+**Phase 1 第 1 段進行中，專案骨架已完成。** 目前網頁只會顯示後端和資料庫的連線狀態，啟動方式見[在自己的電腦上啟動](#在自己的電腦上啟動)。
 
-技術棧使用 Next.js、FastAPI 和 PostgreSQL。下一步是做出第 1 段：從登入、上架商品、購買到出貨。進度與還沒決定的事情，請看 [docs/current-state.md](docs/current-state.md)。
+技術棧使用 Next.js、FastAPI 和 PostgreSQL。第 1 段的目標是從登入、上架商品、購買到出貨都能操作，下一步是 Google 登入。進度與還沒決定的事情，請看 [docs/current-state.md](docs/current-state.md)。
 
 ## 文件
 
