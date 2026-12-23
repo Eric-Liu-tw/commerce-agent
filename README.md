@@ -27,3 +27,50 @@
 [AGENTS.md](AGENTS.md) 是給 Coding Agent 的開發規範。
 
 API、Agent、Workflow 和推薦系統的文件還沒建立，等開始設計時再寫。
+
+## 在自己的電腦上啟動
+
+需要 Docker（含 Compose）、[uv](https://docs.astral.sh/uv/getting-started/installation/) 和 Node.js 20.9 以上。
+
+**1. 資料庫**，在專案根目錄執行：
+
+```bash
+docker compose up -d --wait
+```
+
+**2. 後端**，開第二個終端機：
+
+```bash
+cd backend
+cp .env.example .env
+uv sync
+uv run uvicorn app.main:app --reload
+```
+
+API 文件在 <http://127.0.0.1:8000/docs>。
+
+**3. 前端**，開第三個終端機：
+
+```bash
+cd web
+npm ci
+npm run dev
+```
+
+打開 <http://localhost:3000>，會看到後端和資料庫的連線狀態。
+
+執行後端測試（需要先啟動資料庫）：
+
+```bash
+cd backend
+uv run pytest
+```
+
+停止資料庫用 `docker compose down`，資料會保留。加上 `-v` 會**連資料一起刪除**。
+
+如果 5432 port 已經被占用，把 `compose.yaml` 的 `127.0.0.1:5432:5432` 改成 `127.0.0.1:5433:5432`，並把 `backend/.env` 的 `5432` 改成 `5433`。
+
+| 資料夾 | 內容 |
+|---|---|
+| `backend/` | FastAPI 後端 |
+| `web/` | Customer 和 Seller 的 Next.js 前端 |

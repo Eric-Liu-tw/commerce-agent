@@ -1,0 +1,22 @@
+# 本機開發用的 PostgreSQL。帳密只用在自己的電腦，正式環境不能使用。
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: commerce
+      POSTGRES_PASSWORD: commerce
+      POSTGRES_DB: commerce
+    ports:
+      # 只開放給本機連線
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # 資料存在 volume，容器刪掉後資料還在
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U commerce -d commerce"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  db-data:
