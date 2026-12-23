@@ -13,6 +13,10 @@
 | 授權 | 角色權限對照表 + 擁有權檢查 | [0003](decisions/0003-authorization.md) |
 | 核心資料模型 | 快照、結帳、訂單分層、付款、防重複 | [0004](decisions/0004-order-snapshot-and-returns.md)～[0008](decisions/0008-checkout-idempotency.md) |
 | 程式碼位置 | Monorepo | [0009](decisions/0009-monorepo.md) |
+| Q1：結帳順序 | 先建立訂單，再扣庫存 | [0010](decisions/0010-insert-order-before-stock.md) |
+| Q2：付款前的 `seller_orders` | 付款後賣家才能看到並出貨 | [0012](decisions/0012-seller-order-visibility.md) |
+| Q3：付款通知 | 先認付款，再看訂單 | [0011](decisions/0011-payment-notification.md) |
+| Q4：恢復庫存 | 依情境決定 | [0013](decisions/0013-restock-rules.md) |
 
 ## 補充決定
 
@@ -25,23 +29,16 @@
 | C3 | 退貨單指向 `seller_orders`，不指向 `orders` | [0004](decisions/0004-order-snapshot-and-returns.md) |
 | C4 | 結帳時比對價格和上架狀態，不比對版本號 | [0005](decisions/0005-checkout-and-stock.md) |
 | C5 | 退款獨立成 `refunds` 表 | [0007](decisions/0007-payment-expiry-and-refunds.md) |
-
-## ❓ 待討論：設計缺口
-
-寫文件時發現，還沒有決定。ADR 裡有情境和建議做法。
-
-| 編號 | 問題 | 位置 |
-|---|---|---|
-| Q1 | 結帳時先建立訂單，還是先扣庫存？ | [0005](decisions/0005-checkout-and-stock.md) |
-| Q2 | 付款前和逾期後，`seller_orders` 是什麼狀態？ | [0006](decisions/0006-order-layers-and-states.md) |
-| Q3 | 付款通知重送或買家付了兩次時，如何避免退錯錢？ | [0007](decisions/0007-payment-expiry-and-refunds.md) |
-| Q4 | 付款後取消或退貨，要不要恢復庫存？ | [0007](decisions/0007-payment-expiry-and-refunds.md) |
+| C6 | 結帳時，檢查價格和狀態放在建立訂單之後 | [0010](decisions/0010-insert-order-before-stock.md) |
+| C7 | 訂單未付款就取消時，`seller_orders` 一起改成 `cancelled` | [0012](decisions/0012-seller-order-visibility.md) |
+| C8 | 賣家取消時，由賣家選擇是否恢復庫存，預設不恢復 | [0013](decisions/0013-restock-rules.md) |
+| C9 | 退貨時，賣家收到並檢查後，填寫完好的數量 | [0013](decisions/0013-restock-rules.md) |
 
 ## 還沒開始的決策
 
 | 主題 | 何時需要 |
 |---|---|
-| 後端的模組邊界（包含資料夾結構） | 開始寫程式前 |
+| 後端的模組邊界（包含資料夾結構） | 開始寫程式前（討論中） |
 | MVP 的最終範圍 | 開始寫程式前 |
 | 商品分類 | 實作商品搜尋和篩選前 |
 | 使用者行為事件 | Phase 2 前 |

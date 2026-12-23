@@ -46,26 +46,36 @@ sequenceDiagram
     F->>B: 結帳（商品、看到的價格、Idempotency Key）
     rect rgba(128, 128, 128, 0.15)
         Note over B,D: 同一個 transaction
+        B->>D: 建立訂單，狀態 pending_payment
         B->>D: 檢查價格和上架狀態
         B->>D: 用條件式 UPDATE 扣庫存
-        B->>D: 建立訂單，狀態 pending_payment
+        B->>D: 建立 seller_orders 和商品快照
     end
     B->>P: 建立付款
     P-->>B: 通知付款成功
-    B->>D: 訂單改成 paid
+    rect rgba(128, 128, 128, 0.15)
+        Note over B,D: 同一個 transaction
+        B->>D: 付款改成 succeeded
+        B->>D: 訂單改成 paid
+    end
 ```
+
+圖上是順利付款的情況。重複的結帳請求會在建立訂單時被認出來，直接回傳原本的訂單。重複付款或訂單已取消時，改為建立退款。
 
 Transaction 裡任何一步失敗，全部都會取消。相關決策：
 
 - [0005：結帳與庫存](decisions/0005-checkout-and-stock.md)
 - [0007：付款期限與退款](decisions/0007-payment-expiry-and-refunds.md)
 - [0008：防止重複下單](decisions/0008-checkout-idempotency.md)
+- [0010：先建立訂單，再扣庫存](decisions/0010-insert-order-before-stock.md)
+- [0011：付款通知](decisions/0011-payment-notification.md)
+- [0012：賣家何時看到訂單](decisions/0012-seller-order-visibility.md)
 
 ## 背景程式
 
 以下工作不是由使用者的請求觸發：
 
-- 取消逾期未付款的訂單，並恢復庫存。
+- 取消逾期未付款的訂單，包含 `seller_orders`，並恢復庫存。
 - 處理等待中的退款，失敗時重試。
 
 使用什麼工具執行還沒決定。
