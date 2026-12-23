@@ -76,7 +76,7 @@ erDiagram
 |---|---|---|
 | `orders` | 一次結帳 | `user_id`、總額、付款狀態、`expires_at`、`idempotency_key` |
 | `payments` | 每次付款嘗試 | `order_id`、金額、狀態、`provider_ref`（金流公司的交易編號） |
-| `refunds` ⚠️ C5 | 每次退款 | `payment_id`、金額、狀態 |
+| `refunds` | 每次退款 | `payment_id`、金額、狀態 |
 | `seller_orders` | 一個賣家的那一包 | `order_id`、`seller_id`、出貨狀態、物流單號 |
 | `order_items` | 交易當時的商品快照 | `seller_order_id`、`product_id`、商品名稱、單價、`quantity` |
 
@@ -90,7 +90,7 @@ erDiagram
 
 | 資料表 | 用途 | 重要欄位 |
 |---|---|---|
-| `returns` | 一張退貨單 | `seller_order_id` ⚠️ C3、狀態 |
+| `returns` | 一張退貨單 | `seller_order_id`、狀態 |
 | `return_items` | 退哪項商品、退幾件 | `return_id`、`order_item_id`、`quantity` |
 
 - 已退數量加上這次的數量，不能超過購買數量。這要跨多筆資料計算，單純的 `CHECK` 做不到，由後端檢查。

@@ -16,10 +16,10 @@ ADR（Architecture Decision Record）記錄一個重要決策：當時遇到什�
 
 ## 標記
 
-- **⚠️ 待確認（C1～C5）**：討論時由 AI 導師補上、專案擁有者還沒明確同意的內容。
+- **補充決定（C1～C5）**：討論時由 AI 導師補上，專案擁有者於 2026-12-23 確認。
 - **❓ 待討論（Q1～Q4）**：寫文件時發現的設計缺口，還沒有決定。
 
-兩者的完整清單在 [current-state.md](../current-state.md)。
+待討論的完整清單在 [current-state.md](../current-state.md)。
 
 ## 規則
 
