@@ -21,7 +21,32 @@ flowchart LR
 | 後端（FastAPI） | 業務規則、權限、交易一致性 | 畫面 |
 | PostgreSQL | 保存所有需要持久化的狀態 | |
 
-初期部署在一台機器。後端是**模組化單體**：只有一個後端程式，內部再依功能分模組。模組怎麼分[還沒決定](current-state.md)。
+初期部署在一台機器。後端是**模組化單體**：只有一個後端程式，內部再依業務分模組。
+
+## 後端模組
+
+| 模組 | 負責 |
+|---|---|
+| `identity` | 登入、角色、賣家身分 |
+| `catalog` | 商品、庫存 |
+| `orders` | 購物車、結帳、出貨、退貨 |
+| `payments` | 付款、退款 |
+| `audit` | Admin 操作紀錄 |
+
+```mermaid
+flowchart TD
+    orders --> catalog
+    orders --> payments
+    orders --> identity
+    catalog --> identity
+```
+
+箭頭表示「誰呼叫誰」。`audit` 沒有畫出來，需要留下紀錄的模組都可以呼叫它。
+
+- 每張表只屬於一個模組，其他模組透過它的 service 使用。（⚠️ C10）
+- 依賴只能單向。結帳、付款成功和退款的流程都由 `orders` 指揮，`payments` 和 `catalog` 不會回頭呼叫它。（⚠️ C11）
+
+理由請看 [ADR 0014](decisions/0014-backend-modules.md)。
 
 ## 一個請求怎麼被處理
 
@@ -75,8 +100,8 @@ Transaction 裡任何一步失敗，全部都會取消。相關決策：
 
 以下工作不是由使用者的請求觸發：
 
-- 取消逾期未付款的訂單，包含 `seller_orders`，並恢復庫存。
-- 處理等待中的退款，失敗時重試。
+- `orders`：取消逾期未付款的訂單，包含 `seller_orders`，並恢復庫存。
+- `payments`：處理等待中的退款，失敗時重試。
 
 使用什麼工具執行還沒決定。
 

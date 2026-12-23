@@ -10,9 +10,9 @@
 
 ## 目前狀態
 
-**Phase 0：系統設計。還沒有程式碼，所以沒有啟動方式。**
+**Phase 0（系統設計）的決策已完成。還沒有程式碼，所以沒有啟動方式。**
 
-技術棧已決定使用 Next.js、FastAPI 和 PostgreSQL。進度與還沒決定的事情，請看 [docs/current-state.md](docs/current-state.md)。
+技術棧使用 Next.js、FastAPI 和 PostgreSQL。下一步是做出第 1 段：從登入、上架商品、購買到出貨。進度與還沒決定的事情，請看 [docs/current-state.md](docs/current-state.md)。
 
 ## 文件
 
