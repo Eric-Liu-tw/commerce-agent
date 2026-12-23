@@ -43,8 +43,8 @@ flowchart TD
 
 箭頭表示「誰呼叫誰」。`audit` 沒有畫出來，需要留下紀錄的模組都可以呼叫它。
 
-- 每張表只屬於一個模組，其他模組透過它的 service 使用。（⚠️ C10）
-- 依賴只能單向。結帳、付款成功和退款的流程都由 `orders` 指揮，`payments` 和 `catalog` 不會回頭呼叫它。（⚠️ C11）
+- 每張表只屬於一個模組，其他模組透過它的 service 使用。
+- 依賴只能單向。結帳、付款成功和退款的流程都由 `orders` 指揮，`payments` 和 `catalog` 不會回頭呼叫它。
 
 理由請看 [ADR 0014](decisions/0014-backend-modules.md)。
 

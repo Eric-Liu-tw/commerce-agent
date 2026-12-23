@@ -47,13 +47,6 @@ AI 寫骨架和畫面。每一步留一段核心邏輯，用**選擇題**讓專�
 | C7 | 訂單未付款就取消時，`seller_orders` 一起改成 `cancelled` | [0012](decisions/0012-seller-order-visibility.md) |
 | C8 | 賣家取消時，由賣家選擇是否恢復庫存，預設不恢復 | [0013](decisions/0013-restock-rules.md) |
 | C9 | 退貨時，賣家收到並檢查後，填寫完好的數量 | [0013](decisions/0013-restock-rules.md) |
-
-## ⚠️ 待確認
-
-討論決策 #5、#6 時由 AI 導師補上，專案擁有者還沒明確同意。文件目前先照這些內容撰寫。
-
-| 編號 | 內容 | 位置 |
-|---|---|---|
 | C10 | 每張表只屬於一個模組，其他模組透過它的 service 使用 | [0014](decisions/0014-backend-modules.md) |
 | C11 | 模組依賴只能單向，付款成功的流程由 `orders` 指揮，不是 `payments` | [0014](decisions/0014-backend-modules.md) |
 | C12 | 第 1 段要建立的資料表，包含 `refunds` | [0015](decisions/0015-mvp-vertical-slices.md) |

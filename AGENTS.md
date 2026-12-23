@@ -45,8 +45,8 @@
 - 賣家只能看到和出貨已付款的訂單，檢查集中在 `seller_orders` 的 service。（[0012](docs/decisions/0012-seller-order-visibility.md)）
 - 只有未付款取消和出貨前買家取消會自動恢復庫存。（[0013](docs/decisions/0013-restock-rules.md)）
 - 後端依業務分成 `identity`、`catalog`、`orders`、`payments`、`audit`。（[0014](docs/decisions/0014-backend-modules.md)）
-- 不直接讀寫其他模組的資料表，要呼叫它的 service 並傳入同一個 `db`。被呼叫的函式不自己 commit。（0014，⚠️ C10）
-- 模組依賴只能單向：`orders` 可以呼叫 `payments` 和 `catalog`，反過來不行。（0014，⚠️ C11）
+- 不直接讀寫其他模組的資料表，要呼叫它的 service 並傳入同一個 `db`。被呼叫的函式不自己 commit。（0014）
+- 模組依賴只能單向：`orders` 可以呼叫 `payments` 和 `catalog`，反過來不行。（0014）
 - 只做目前這一段需要的功能和資料表。擁有權檢查不能延後。（[0015](docs/decisions/0015-mvp-vertical-slices.md)）
 
 ## 開發原則
