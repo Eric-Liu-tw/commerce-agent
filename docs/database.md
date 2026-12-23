@@ -94,10 +94,10 @@ erDiagram
 | 資料表 | 用途 | 重要欄位 |
 |---|---|---|
 | `returns` | 一張退貨單 | `seller_order_id`、狀態 |
-| `return_items` | 退哪項商品、退幾件 | `return_id`、`order_item_id`、`quantity`、檢查後完好的數量 ⚠️ C9 |
+| `return_items` | 退哪項商品、退幾件 | `return_id`、`order_item_id`、`quantity`、檢查後完好的數量 |
 
 - 已退數量加上這次的數量，不能超過購買數量。這要跨多筆資料計算，單純的 `CHECK` 做不到，由後端檢查。
-- 庫存只恢復賣家檢查後完好的數量，不能超過退貨數量。（⚠️ C9）
+- 庫存只恢復賣家檢查後完好的數量，不能超過退貨數量。
 - 退貨單會經過哪些狀態還沒設計。
 
 相關決策：[0004](decisions/0004-order-snapshot-and-returns.md)、[0013](decisions/0013-restock-rules.md)

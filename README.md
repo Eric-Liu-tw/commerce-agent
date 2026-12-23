@@ -21,7 +21,7 @@
 1. [系統架構](docs/architecture.md)：系統有哪些部分，各自負責什麼
 2. [資料庫設計](docs/database.md)：有哪些資料表，彼此如何關聯
 3. [架構決策紀錄](docs/decisions/README.md)：每個決定的理由和代價
-4. [目前狀態](docs/current-state.md)：進度和待確認的事項
+4. [目前狀態](docs/current-state.md)：進度和還沒決定的事項
 5. [開發規劃](docs/roadmap.md)：接下來的階段
 
 [AGENTS.md](AGENTS.md) 是給 Coding Agent 的開發規範。

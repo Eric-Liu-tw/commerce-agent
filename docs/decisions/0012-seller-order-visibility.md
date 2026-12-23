@@ -1,6 +1,6 @@
 # 0012：付款後，賣家才能看到並出貨
 
-- 狀態：已決定，其中 C7 待確認
+- 狀態：已決定
 - 日期：2026-12-23
 - 補充：[0006](0006-order-layers-and-states.md)
 
@@ -49,6 +49,6 @@ WHERE so.seller_id = 7 AND o.status = 'paid';
 - **出貨 API 也要做同樣的檢查**，不能只在畫面上隱藏。否則賣家直接呼叫 API，就能出貨未付款的訂單。
 - 只看 `seller_orders.status = 'pending_shipment'` 不代表可以出貨，統計和未來的 Agent 都要使用同一個 service。
 
-> ⚠️ **待確認 C7：訂單未付款就取消時，`seller_orders` 也改成 `cancelled`。**
+> **補充決定 C7：訂單未付款就取消時，`seller_orders` 也改成 `cancelled`。**（2026-12-23 確認）
 > 「未付款就取消」指訂單已建立、庫存已扣，但買家在付款期限內沒付錢，或自己取消。
 > `orders`、`seller_orders` 和恢復庫存放在同一個 transaction。不改的話，`seller_orders` 會永遠停在「待出貨」，資料就不正確。

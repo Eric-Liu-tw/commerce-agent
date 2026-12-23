@@ -29,13 +29,6 @@
 | C3 | 退貨單指向 `seller_orders`，不指向 `orders` | [0004](decisions/0004-order-snapshot-and-returns.md) |
 | C4 | 結帳時比對價格和上架狀態，不比對版本號 | [0005](decisions/0005-checkout-and-stock.md) |
 | C5 | 退款獨立成 `refunds` 表 | [0007](decisions/0007-payment-expiry-and-refunds.md) |
-
-## ⚠️ 待確認
-
-討論 Q1～Q4 時由 AI 導師補上，專案擁有者還沒明確同意。文件目前先照這些內容撰寫。
-
-| 編號 | 內容 | 位置 |
-|---|---|---|
 | C6 | 結帳時，檢查價格和狀態放在建立訂單之後 | [0010](decisions/0010-insert-order-before-stock.md) |
 | C7 | 訂單未付款就取消時，`seller_orders` 一起改成 `cancelled` | [0012](decisions/0012-seller-order-visibility.md) |
 | C8 | 賣家取消時，由賣家選擇是否恢復庫存，預設不恢復 | [0013](decisions/0013-restock-rules.md) |
